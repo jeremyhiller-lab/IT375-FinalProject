@@ -9,9 +9,14 @@ templates/index.html HTML form, search bar and notes list
 README.md Project overview and setup instructions
 
 ## Setup and How to Run
-Create and activate virtual environment
+1. Download the repositoy zip from GitHub and unzip.
+2. Right-click the folder and open it in a command line tool.
+3. Run the following:
+
 ```bash
 python3 -m venv venv
 source venv/bin/activate
 pip install flask
 python3 app.py
+```
+4. Open 'http://127.0.0.1:5000' in your web browswer.
