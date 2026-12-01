@@ -6,3 +6,7 @@ venv/
 .DS_Store
 *.db
 app.log
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
