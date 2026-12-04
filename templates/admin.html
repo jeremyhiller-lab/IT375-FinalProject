@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Admin Panel - Notes App</title>
+  </head>
+  <body>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <span>Signed in as <strong>{{ username }}</strong> ({{ role }})</span>
+      <div>
+        <a href="{{ url_for('index') }}">My Notes</a> |
+        <a href="{{ url_for('logout') }}">Log Out</a>
+      </div>
+    </div>
+
+    <h1>Admin Panel</h1>
+
+    <h2>User Accounts &amp; Roles</h2>
+    <table border="1" cellpadding="6" cellspacing="0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Username</th>
+          <th>Role</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ u["id"] }}</td>
+          <td>{{ u["username"] }}</td>
+          <td>{{ u["role"] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h2>All User Notes</h2>
+    {% if notes %}
+      <ul>
+        {% for note in notes %}
+        <li>
+          <strong>{{ note["title"] }}</strong> (by {{ note["username"] }}): {{ note["body"] }}
+          <form method="post" action="{{ url_for('admin_delete_note', note_id=note['id']) }}" style="display:inline;">
+            <button type="submit">Delete</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No notes found.</p>
+    {% endif %}
+  </body>
+</html>

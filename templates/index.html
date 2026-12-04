@@ -1,12 +1,19 @@
-<!DOCTYPE html>
-<html>
-<body>
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-  <span>Signed in as <strong>{{ username }}</strong> ({{ role }})</span>
-  <a href="{{ url_for('logout') }}">
-    <button type="button">Log Out</button>
-  </a>
-</div>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Notes App</title>
+  </head>
+  <body>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <span>Signed in as <strong>{{ username }}</strong> ({{ role }})</span>
+      <div>
+        {% if role == "admin" %}
+          <a href="{{ url_for('admin_panel') }}">Admin Panel</a> |
+        {% endif %}
+        <a href="{{ url_for('logout') }}">Log Out</a>
+      </div>
+    </div>
 
   <h1>Notes</h1>
 
