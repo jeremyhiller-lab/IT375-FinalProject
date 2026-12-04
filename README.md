@@ -18,6 +18,7 @@ Download the repositoy zip from GitHub and unzip.
 python3 -m venv venv
 source venv/bin/activate
 pip install flask
+python3 init_db.py
 python3 app.py
 ```
 4. Open 'http://127.0.0.1:5000' in your web browswer.
