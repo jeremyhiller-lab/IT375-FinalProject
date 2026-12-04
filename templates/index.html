@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html>
 <body>
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+  <span>Signed in as <strong>{{ username }}</strong> ({{ role }})</span>
+  <a href="{{ url_for('logout') }}">
+    <button type="button">Log Out</button>
+  </a>
+</div>
+
   <h1>Notes</h1>
 
   <form action="/add" method="post">
