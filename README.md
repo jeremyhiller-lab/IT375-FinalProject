@@ -1,31 +1,48 @@
-# IT375 Final Project
+# IT375 Final Project - Secure Notes Application
 
-## Track
-Track A: Secure Notes Web Application Flask + HTML Template
+## Author & Track
+* Jeremy Hiller
+* Track A: Build Secure From the Start: Secure Notes Web Application Flask + HTML Template.
+
+## What the Application Does
+A small web based notes app with flask and sqlite that has user authentication and role-based access.
 
 ## Project Structure
-app.py Flask routes and note handling
-templates/index.html HTML form, search bar and notes list
-README.md Project overview and setup instructions
+* app.py Flask routes authentication flow, session settings and note handling
+* init_db.py Creates notes.db with users and notes tables seed default users
+* templates/login.html Sign-in form
+* templates/index.html Notes dashboard, creation form, search and logout
+* README.md Project overview, setup instructions and test account credentials
+
+## Test Account for Each Role
+User student1 UserPass123!
+Admin admin1 AdminPass123!
 
 ## Setup and How to Run
 1. Download the repository zip from GitHub and unzip.
-2. Right-click the folder and open it in a command line tool.
+2. Open folder in terminal or powershell.
 3. Run the following:
 
-(macOS Terminal)
-python3 -m venv venv
-source venv/bin/activate
-pip install flask
-python3 init_db.py
-python3 app.py
+    (macOS Terminal)
+    ```bash
+    python3 -m venv venv
+    source venv/bin/activate
+    pip install flask
+    python3 init_db.py
+    python3 app.py
+    ```
 
-(Windows Powershell)
-python -m venv venv
-.\venv\Scripts\Activate.ps1
-pip install flask
-python init_db.py
-python app.py
+    (Windows Powershell)
+    ```powershell
+    python -m venv venv
+    .\venv\Scripts\Activate.ps1
+    pip install flask
+    python init_db.py
+    python app.py
+    ```
 
 4. Open 'http://127.0.0.1:5000' in your web browser.
-5. Press Ctrl + C to stop the server
+5. Login with a test account.
+6. Add a couple of notes and search.
+7. Logout.
+8. Press Ctrl + C to stop the server
