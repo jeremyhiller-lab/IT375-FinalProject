@@ -15,8 +15,8 @@ A small web based notes app with flask and sqlite that has user authentication a
 * README.md Project overview, setup instructions and test account credentials
 
 ## Test Account for Each Role
-User student1 UserPass123!
-Admin admin1 AdminPass123!
+* **User** username 'student1', password 'UserPass123!'
+* **Admin** username 'admin1', password 'AdminPass123!'
 
 ## Setup and How to Run
 1. Download the repository zip from GitHub and unzip.
