@@ -1,13 +1,18 @@
+# IT 374 Final Project - Secure Notes Application
 from functools import wraps
 import os
 import sqlite3
 from flask import Flask, abort, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
+from crypto_utils import decrypt_body, encrypt_body
+from error_utils import register_error_handlers
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "dev-change-this-secret-key")
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Strict"
+
+register_error_handlers(app)
 
 DB_PATH = os.environ.get("NOTES_DB_PATH", "notes.db")
 
@@ -16,14 +21,6 @@ def get_db_connection():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
-
-def login_required(view):
-    @wraps(view)
-    def wrapped_view(*args, **kwargs):
-        if "user_id" not in session:
-            return redirect(url_for("login"))
-        return view(*args, **kwargs)
-    return wrapped_view
 
 
 def role_required(*allowed_roles):
@@ -50,8 +47,11 @@ def role_required(*allowed_roles):
                 abort(403)
 
             return view(*args, **kwargs)
+
         return wrapped_view
+
     return decorator
+
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -100,31 +100,26 @@ def index():
     user_id = session["user_id"]
     conn = get_db_connection()
     try:
-        if q:
-            like_pattern = f"%{q}%"
-            rows = conn.execute(
-                """
-                SELECT title, body
-                FROM notes
-                WHERE user_id = ? AND (title LIKE ? OR body LIKE ?)
-                ORDER BY id DESC
-                """,
-                (user_id, like_pattern, like_pattern),
-            ).fetchall()
-        else:
-            rows = conn.execute(
-                """
-                SELECT title, body
-                FROM notes
-                WHERE user_id = ?
-                ORDER BY id DESC
-                """,
-                (user_id,),
-            ).fetchall()
+        rows = conn.execute(
+            """
+            SELECT title, body
+            FROM notes
+            WHERE user_id = ?
+            ORDER BY id DESC
+            """,
+            (user_id,),
+        ).fetchall()
     finally:
         conn.close()
 
-    shown = [{"title": row["title"], "body": row["body"]} for row in rows]
+    shown = []
+    q_lower = q.lower()
+    for row in rows:
+        title = row["title"]
+        decrypted_body = decrypt_body(row["body"])
+        if not q or (q_lower in title.lower() or q_lower in decrypted_body.lower()):
+            shown.append({"title": title, "body": decrypted_body})
+
     return render_template(
         "index.html",
         notes=shown,
@@ -142,16 +137,18 @@ def add():
     title = request.form.get("title", "").strip()
     body = request.form.get("body", "").strip()
     if title and body:
+        encrypted_body = encrypt_body(body)
         conn = get_db_connection()
         try:
             conn.execute(
                 "INSERT INTO notes (user_id, title, body) VALUES (?, ?, ?)",
-                (session["user_id"], title, body),
+                (session["user_id"], title, encrypted_body),
             )
             conn.commit()
         finally:
             conn.close()
     return redirect("/")
+
 
 @app.route("/admin")
 @role_required("admin")
@@ -161,7 +158,7 @@ def admin_panel():
         users = conn.execute(
             "SELECT id, username, role FROM users ORDER BY id ASC"
         ).fetchall()
-        all_notes = conn.execute(
+        raw_notes = conn.execute(
             """
             SELECT notes.id, notes.title, notes.body, users.username
             FROM notes
@@ -172,13 +169,24 @@ def admin_panel():
     finally:
         conn.close()
 
+    notes = [
+        {
+            "id": row["id"],
+            "title": row["title"],
+            "body": decrypt_body(row["body"]),
+            "username": row["username"],
+        }
+        for row in raw_notes
+    ]
+
     return render_template(
         "admin.html",
         username=session.get("username"),
         role=session.get("role"),
         users=users,
-        notes=all_notes,
+        notes=notes,
     )
+
 
 @app.route("/admin/delete/<int:note_id>", methods=["POST"])
 @role_required("admin")
@@ -190,15 +198,6 @@ def admin_delete_note(note_id):
     finally:
         conn.close()
     return redirect(url_for("admin_panel"))
-
-@app.errorhandler(403)
-def forbidden(error):
-    return (
-        "<h1>403 Forbidden</h1>"
-        "<p>You do not have permission to access this page.</p>"
-        f'<p><a href="{url_for("index")}">Return to Notes</a></p>',
-        403,
-    )
 
 if __name__ == "__main__":
     app.run(debug=False)

@@ -28,7 +28,8 @@ A small web based notes app with flask and sqlite that has user authentication, 
     ```bash
     python3 -m venv venv
     source venv/bin/activate
-    pip install flask
+    pip install flask cryptography
+    export NOTES_ENCRYPTION_KEY="$(python3 -c 'import os; print(os.urandom(32).hex())')"
     python3 init_db.py
     python3 app.py
     ```
@@ -37,7 +38,8 @@ A small web based notes app with flask and sqlite that has user authentication, 
     ```powershell
     python -m venv venv
     .\venv\Scripts\Activate.ps1
-    pip install flask
+    pip install flask cryptography
+    $env:NOTES_ENCRYPTION_KEY = -join ((1..64) | ForEach-Object { '{0:x}' -f (Get-Random -Max 16) })
     python init_db.py
     python app.py
     ```
