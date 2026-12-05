@@ -1,4 +1,3 @@
-# IT 374 Final Project - Secure Notes Application
 from functools import wraps
 import os
 import sqlite3

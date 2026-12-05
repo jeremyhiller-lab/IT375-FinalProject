@@ -1,25 +1,17 @@
 # IT375 Final Project - Secure Notes Application
 
-## Author & Track
+## Name & Track
 * Jeremy Hiller
 * Track A: Build Secure From the Start: Secure Notes Web Application Flask + HTML Template.
 
 ## What the Application Does
 A small web based notes app with flask and sqlite that has user authentication, role-based access control ('user' and 'admin') and and Admin Panel for managing users with their notes.
 
-## Project Structure
-* app.py Flask routes authentication flow, session settings '@role_required' access checks, note handling and '/admin' routes
-* init_db.py Creates notes.db with users and notes tables seed default users
-* templates/login.html Sign-in form
-* templates/index.html Notes dashboard, creation form, search and logout
-* templates/admin.html Admin Panel showing users, roles and all notes with delete button
-* README.md Project overview, setup instructions and test account credentials
-
 ## Test Account for Each Role
 * **User** username 'student1', password 'UserPass123!' - can access notes
 * **Admin** username 'admin1', password 'AdminPass123!' - can access notes and Admin Panel
 
-## Setup and How to Run
+## Commands to Install & Run
 1. Download the repository zip from GitHub and unzip.
 2. Open folder in terminal or powershell.
 3. Run the following:
