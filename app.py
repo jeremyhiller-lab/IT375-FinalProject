@@ -128,24 +128,39 @@ def index():
     )
 
 
+MAX_TITLE_LEN = 200
+MAX_BODY_LEN = 5000
+
+
 @app.post("/add")
 def add():
     if "user_id" not in session:
         return redirect(url_for("login"))
 
-    title = request.form.get("title", "").strip()
-    body = request.form.get("body", "").strip()
-    if title and body:
-        encrypted_body = encrypt_body(body)
-        conn = get_db_connection()
-        try:
-            conn.execute(
-                "INSERT INTO notes (user_id, title, body) VALUES (?, ?, ?)",
-                (session["user_id"], title, encrypted_body),
-            )
-            conn.commit()
-        finally:
-            conn.close()
+    raw_title = request.form.get("title")
+    raw_body = request.form.get("body")
+
+    if not isinstance(raw_title, str) or not isinstance(raw_body, str):
+        return redirect("/")
+
+    title = raw_title.strip()
+    body = raw_body.strip()
+
+    if not title or not body:
+        return redirect("/")
+    if len(title) > MAX_TITLE_LEN or len(body) > MAX_BODY_LEN:
+        return redirect("/")
+
+    encrypted_body = encrypt_body(body)
+    conn = get_db_connection()
+    try:
+        conn.execute(
+            "INSERT INTO notes (user_id, title, body) VALUES (?, ?, ?)",
+            (session["user_id"], title, encrypted_body),
+        )
+        conn.commit()
+    finally:
+        conn.close()
     return redirect("/")
 
 
