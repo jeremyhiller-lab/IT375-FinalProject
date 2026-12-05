@@ -35,10 +35,6 @@ def init_db(db_path: str = DB_PATH) -> None:
             """
         )
 
-        # Ensure existing notes tables get user_id if created before auth was added
-        columns = [row[1] for row in conn.execute("PRAGMA table_info(notes)").fetchall()]
-        if "user_id" not in columns:
-            conn.execute("ALTER TABLE notes ADD COLUMN user_id INTEGER")
 
         for username, password_hash, role in DEFAULT_USERS:
             conn.execute(
