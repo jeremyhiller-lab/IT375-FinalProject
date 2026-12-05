@@ -5,7 +5,7 @@
 * Track A: Build Secure From the Start: Secure Notes Web Application Flask + HTML Template.
 
 ## What the Application Does
-A small web based notes app with flask and sqlite that has user authentication, role-based access control ('user' and 'admin') and and Admin Panel for managing users with their notes.
+A small web based notes app with flask and sqlite that has user authentication, role-based access control ('user' and 'admin') and Admin Panel for managing users with their notes.
 
 ## Test Account for Each Role
 * **User** username 'student1', password 'UserPass123!' - can access notes
@@ -28,6 +28,7 @@ A small web based notes app with flask and sqlite that has user authentication, 
 
     (Windows Powershell)
     ```powershell
+    if (-not (Get-Command python -ErrorAction SilentlyContinue)) { winget install --id Python.Python.3.12 -e --source winget }
     python -m venv venv
     .\venv\Scripts\Activate.ps1
     pip install flask cryptography
