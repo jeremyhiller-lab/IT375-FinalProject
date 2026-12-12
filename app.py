@@ -8,12 +8,19 @@ from error_utils import register_error_handlers
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "dev-change-this-secret-key")
+
+# Week 4: Set session cookie attributes A07 Authentication Failures
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Strict"
 
+# Week 6: Central error handling and logging A09 Security Logging and Alerting Failures A10 Mishandling Exception Conditions
 register_error_handlers(app)
 
+# A02 Security Misconfiguration: Use environment variable for database path
 DB_PATH = os.environ.get("NOTES_DB_PATH", "notes.db")
+
+# A03 Sofware Supply Chain Failures
+REQUIRED_PACKAGES = ["flask", "werkzeug", "cryptography"]
 
 
 def get_db_connection():
@@ -72,6 +79,8 @@ def login():
         finally:
             conn.close()
 
+        # Week 4: Login Password Verification using Wekzeug's check_password_hash to verify the password against the stored hash
+        # A04 Cryptographic Failures
         if user and check_password_hash(user["password_hash"], password):
             session.clear()
             session["user_id"] = user["id"]
@@ -99,6 +108,7 @@ def index():
     user_id = session["user_id"]
     conn = get_db_connection()
     try:
+        # Week 3: Parameterized query to prevent SQL injection A10 Mishandling Exception Conditions
         rows = conn.execute(
             """
             SELECT title, body
@@ -140,6 +150,7 @@ def add():
     raw_title = request.form.get("title")
     raw_body = request.form.get("body")
 
+    # Week 3: Server-side validation to check type, length and presence of title and body A05 Injection
     if not isinstance(raw_title, str) or not isinstance(raw_body, str):
         return redirect("/")
 
@@ -151,6 +162,7 @@ def add():
     if len(title) > MAX_TITLE_LEN or len(body) > MAX_BODY_LEN:
         return redirect("/")
 
+    # Week 7: Encrypt sensitive note body at rest before insert into database A04 Cytpographic Failures
     encrypted_body = encrypt_body(body)
     conn = get_db_connection()
     try:
@@ -163,7 +175,7 @@ def add():
         conn.close()
     return redirect("/")
 
-
+# Week 5: Role based access control for admin panel and note deletion A01 Broken Access Control
 @app.route("/admin")
 @role_required("admin")
 def admin_panel():

@@ -1,3 +1,5 @@
+# Week 7: Load encryption key from environment not hardcoding secrets
+# Encrypt and decrypt sensitive note bodies at rest
 import os
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
@@ -19,7 +21,7 @@ def encrypt_body(plaintext: str) -> bytes:
     ciphertext = aesgcm.encrypt(nonce, plaintext.encode("utf-8"), None)
     return nonce + ciphertext
 
-
+# A08 Software or Data Integrity Failures
 def decrypt_body(encrypted_body) -> str:
     if not encrypted_body:
         return ""

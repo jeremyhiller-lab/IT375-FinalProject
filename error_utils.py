@@ -1,3 +1,4 @@
+# Week 6: Central error handling and logging
 import logging
 import os
 import uuid
