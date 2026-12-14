@@ -9,32 +9,13 @@
       <span>Signed in as <strong>{{ username }}</strong> ({{ role }})</span>
       <div>
         <a href="{{ url_for('index') }}">My Notes</a> |
-        <form method="post" action="{{ url_for('logout') }}" style="display:inline;">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit">Log Out</button>
-        </form>
+        <a href="{{ url_for('logout') }}">Log Out</a>
       </div>
     </div>
 
     <h1>Admin Panel</h1>
 
-    {% for category, message in get_flashed_messages(with_categories=true) %}
-      <p role="status" class="{{ category }}">{{ message }}</p>
-    {% endfor %}
-
     <h2>User Accounts &amp; Roles</h2>
-    <h3>Add a user account</h3>
-    <form method="post" action="{{ url_for('admin_add_user') }}">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <label for="new-username">Username:</label>
-      <input id="new-username" name="username" minlength="3" maxlength="32" required>
-      <label for="new-password">Password:</label>
-      <input id="new-password" type="password" name="password" minlength="12" maxlength="128" required>
-      <label for="password-confirmation">Confirm password:</label>
-      <input id="password-confirmation" type="password" name="password_confirmation" minlength="12" maxlength="128" required>
-      <button type="submit">Create user</button>
-    </form>
-
     <table border="1" cellpadding="6" cellspacing="0">
       <thead>
         <tr>
@@ -61,7 +42,6 @@
         <li>
           <strong>{{ note["title"] }}</strong> (by {{ note["username"] }}): {{ note["body"] }}
           <form method="post" action="{{ url_for('admin_delete_note', note_id=note['id']) }}" style="display:inline;">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit">Delete</button>
           </form>
         </li>
