@@ -1,13 +1,18 @@
 from functools import wraps
+import re
+import secrets
 import os
 import sqlite3
-from flask import Flask, abort, redirect, render_template, request, session, url_for
-from werkzeug.security import check_password_hash
+from flask import Flask, abort, flash, redirect, render_template, request, session, url_for
+from werkzeug.security import check_password_hash, generate_password_hash
 from crypto_utils import decrypt_body, encrypt_body
 from error_utils import register_error_handlers
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "dev-change-this-secret-key")
+SECRET_KEY = os.environ.get("SECRET_KEY")
+if not SECRET_KEY:
+    raise RuntimeError("SECRET_KEY environment variable is not set")
+app.secret_key = SECRET_KEY
 
 # Week 4: Set session cookie attributes A07 Authentication Failures
 app.config["SESSION_COOKIE_HTTPONLY"] = True
@@ -21,6 +26,26 @@ DB_PATH = os.environ.get("NOTES_DB_PATH", "notes.db")
 
 # A03 Sofware Supply Chain Failures
 REQUIRED_PACKAGES = ["flask", "werkzeug", "cryptography"]
+
+
+def get_csrf_token():
+    token = session.get("_csrf_token")
+    if token is None:
+        token = secrets.token_urlsafe(32)
+        session["_csrf_token"] = token
+    return token
+
+
+@app.context_processor
+def inject_csrf_token():
+    return {"csrf_token": get_csrf_token}
+
+
+def require_csrf_token():
+    expected = session.get("_csrf_token")
+    submitted = request.form.get("csrf_token", "")
+    if not expected or not secrets.compare_digest(submitted, expected):
+        abort(400)
 
 
 def get_db_connection():
@@ -63,6 +88,7 @@ def role_required(*allowed_roles):
 def login():
     error = None
     if request.method == "POST":
+        require_csrf_token()
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
 
@@ -93,8 +119,9 @@ def login():
     return render_template("login.html", error=error)
 
 
-@app.get("/logout")
+@app.post("/logout")
 def logout():
+    require_csrf_token()
     session.clear()
     return redirect(url_for("login"))
 
@@ -147,6 +174,7 @@ def add():
     if "user_id" not in session:
         return redirect(url_for("login"))
 
+    require_csrf_token()
     raw_title = request.form.get("title")
     raw_body = request.form.get("body")
 
@@ -175,7 +203,7 @@ def add():
         conn.close()
     return redirect("/")
 
-# Week 5: Role based access control for admin panel and note deletion A01 Broken Access Control
+# Week 5: Role based access control for admin panel and account creation A01 Broken Access Control
 @app.route("/admin")
 @role_required("admin")
 def admin_panel():
@@ -214,9 +242,51 @@ def admin_panel():
     )
 
 
+@app.post("/admin/users")
+@role_required("admin")
+def admin_add_user():
+    require_csrf_token()
+    username = request.form.get("username", "").strip()
+    password = request.form.get("password", "")
+    password_confirmation = request.form.get("password_confirmation", "")
+
+    if not re.fullmatch(r"[A-Za-z0-9_.-]{3,32}", username):
+        flash("Username must be 3-32 characters and use only letters, numbers, '.', '_' or '-'.", "error")
+        return redirect(url_for("admin_panel"))
+    if not 12 <= len(password) <= 128:
+        flash("Password must be between 12 and 128 characters.", "error")
+        return redirect(url_for("admin_panel"))
+    if password != password_confirmation:
+        flash("Passwords do not match.", "error")
+        return redirect(url_for("admin_panel"))
+
+    conn = get_db_connection()
+    try:
+        conn.execute(
+            """
+            INSERT INTO users (username, password_hash, role)
+            VALUES (?, ?, 'user')
+            """,
+            (
+                username,
+                generate_password_hash(password, method="pbkdf2:sha256"),
+            ),
+        )
+        conn.commit()
+    except sqlite3.IntegrityError:
+        conn.rollback()
+        flash("That username is already in use.", "error")
+    else:
+        flash("User account created.", "success")
+    finally:
+        conn.close()
+    return redirect(url_for("admin_panel"))
+
+
 @app.route("/admin/delete/<int:note_id>", methods=["POST"])
 @role_required("admin")
 def admin_delete_note(note_id):
+    require_csrf_token()
     conn = get_db_connection()
     try:
         conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))

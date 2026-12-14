@@ -3,6 +3,7 @@ import logging
 import os
 import uuid
 from flask import render_template, url_for
+from werkzeug.exceptions import HTTPException
 
 LOG_DIR = os.environ.get("NOTES_LOG_DIR", "logs")
 LOG_FILE = os.path.join(LOG_DIR, "app.log")
@@ -39,9 +40,9 @@ def register_error_handlers(app):
 
     @app.errorhandler(Exception)
     def handle_unexpected_error(error):
-        # Preserve HTTP status codes like 403 from abort(403)
-        code = getattr(error, "code", None)
-        if code == 403:
+        if isinstance(error, HTTPException):
+            if error.code != 403:
+                return error
             return (
                 "<h1>403 Forbidden</h1>"
                 "<p>You do not have permission to access this page.</p>"

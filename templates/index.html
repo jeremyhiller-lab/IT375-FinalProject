@@ -11,13 +11,17 @@
         {% if role == "admin" %}
           <a href="{{ url_for('admin_panel') }}">Admin Panel</a> |
         {% endif %}
-        <a href="{{ url_for('logout') }}">Log Out</a>
+        <form method="post" action="{{ url_for('logout') }}" style="display:inline;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit">Log Out</button>
+        </form>
       </div>
     </div>
 
   <h1>Notes</h1>
 
   <form action="/add" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input name="title" placeholder="Title" required><br>
     <textarea name="body" placeholder="Note" required></textarea><br>
     <button type="submit">Save</button>
